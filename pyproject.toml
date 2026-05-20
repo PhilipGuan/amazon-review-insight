@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amazon-review-insight"
+version = "0.1.13"
+requires-python = ">=3.9"
+dependencies = [
+  "playwright==1.53.0",
+  "python-dateutil==2.9.0.post0"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
