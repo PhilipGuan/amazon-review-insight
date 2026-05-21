@@ -53,7 +53,7 @@ irm https://raw.githubusercontent.com/PhilipGuan/amazon-review-insight/main/scri
 PYTHONPATH=src python3 -m amazon_review_insight run --url "<amazon_product_url>" --limit 100
 ```
 
-run 结束后会输出 `NEXT_*` 命令块，复制粘贴即可完成下一步（打开输出目录/打开 HTML/离线分析/简易洞察）。遇到登录/验证码时会暂停并提示你完成验证后回到终端按 Enter 继续。
+run 结束后会输出 `NEXT_*` 命令块，复制粘贴即可完成下一步（打开输出目录/离线分析/安装 insights/简易洞察）。遇到登录/验证码时会暂停并提示你完成验证后回到终端按 Enter 继续。
 
 ## 简易洞察（quick-insight）
 

@@ -19,14 +19,6 @@ def _default_run_id() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def _is_yes(s: str) -> bool:
-    t = (s or "").strip().lower()
-    if not t:
-        return False
-    t = t.replace(".", "").replace("!", "").replace("?", "").replace("。", "").replace("！", "").replace("？", "")
-    return t in {"y", "yes", "true", "1", "ok", "okay", "sure", "是", "好", "可以", "行", "对"}
-
-
 def _shared_mailbox_dir() -> str:
     override = (os.environ.get("AMAZON_REVIEW_INSIGHT_SHARED_DIR") or "").strip()
     if override:
@@ -113,32 +105,11 @@ def run_command(args: argparse.Namespace) -> int:
     print("")
     print(f"NEXT_ANALYZE=PYTHONPATH=src python3 -m amazon_review_insight analyze --reviews-csv {reviews_csv_path}")
     print("")
+    print("NEXT_INSTALL_INSIGHTS=python3 -m pip install -r requirements-insights.txt")
+    print("")
     print(f"NEXT_QUICK_INSIGHT=PYTHONPATH=src python3 -m amazon_review_insight quick-insight --reviews-csv {reviews_csv_path}")
     print("")
     print("NEXT_QUICK_INSIGHT_LATEST=PYTHONPATH=src python3 -m amazon_review_insight quick-insight-latest")
-    print("")
-    print("Will you allow me to do a quick data insight? Y/N", flush=True)
-    try:
-        answer = input().strip()
-    except EOFError:
-        answer = ""
-    if _is_yes(answer):
-        html_path, warnings = build_quick_pivot_html(
-            reviews_csv_path=reviews_csv_path,
-            out_dir=out_dir,
-        )
-        if not html_path:
-            print("quick_insight=skipped reason=missing_dependencies")
-            print("install=python3 -m pip install -r requirements-insights.txt")
-            print("")
-            print("NEXT_INSTALL_INSIGHTS=python3 -m pip install -r requirements-insights.txt")
-        else:
-            for w in warnings:
-                print(f"quick_insight_warning={w}")
-            print(f"quick_insight={html_path}")
-            print(f"HTML={os.path.abspath(html_path)}")
-            print("")
-            print(f"NEXT_OPEN_HTML={_open_cmd(html_path)}")
     return 0
 
 

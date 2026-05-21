@@ -14,7 +14,7 @@ allowed-tools: Bash(python3:*), Bash(pip:*), Bash(node:*), Bash(npx:*)
 - 输出：
   - reviews.csv
   - fetch_meta.json
-  - （可选）抓取结束后询问是否生成 quick-insight，用户确认后输出 HTML 透视表
+  - （可选）用户可执行 quick-insight 输出 HTML 透视表（需安装 insights 依赖）
 
 ## 使用
 
@@ -71,7 +71,7 @@ PYTHONPATH=src python3 -m amazon_review_insight run --url "<amazon_product_url>"
 注意：
 
 - 不要把 URL 放在反引号里（`...`），否则会触发命令替换导致执行失败。
-- run 结束后会提示 `Will you allow me to do a quick data insight? Y/N`。输入 `Y/YES/是` 会生成 HTML，并输出 `NEXT_*` 命令块（包含打开输出目录/打开 HTML/下一步分析命令）。
+- run 结束后会输出 `NEXT_*` 命令块（包含打开输出目录/下一步分析/安装 insights/生成 HTML 洞察）。
 
 离线分析（基于已落盘的 reviews.csv 生成属性维度统计）：
 

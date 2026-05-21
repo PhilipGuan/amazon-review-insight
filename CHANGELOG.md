@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17
+
+- 体验优化：run 不再交互询问是否生成 quick-insight，改为始终输出 NEXT_INSTALL_INSIGHTS / NEXT_QUICK_INSIGHT 指引，避免新用户误触发“Y 后提示缺依赖”的割裂体验
+
 ## 0.1.16
 
 - 新增一键安装脚本：scripts/install.sh（macOS/Linux）与 scripts/install.ps1（Windows），自动创建 .venv 并安装依赖与 chromium
