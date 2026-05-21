@@ -59,6 +59,13 @@ cd amazon-review-insight
 PYTHONPATH=src python3 -m amazon_review_insight quick-insight --reviews-csv outputs/<run_id>/reviews.csv
 ```
 
+简易洞察（读取 main 写入的共享 latest_run.json，生成“最新一次抓取”的 HTML，无需复制 reviews.csv 路径）：
+
+```bash
+cd amazon-review-insight
+PYTHONPATH=src python3 -m amazon_review_insight quick-insight-latest
+```
+
 可选参数：
 
 ```bash

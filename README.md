@@ -5,120 +5,16 @@
 - reviews.csv（结构化评论明细）
 - fetch_meta.json（抓取元信息）
 
-## 新手安装向导（从 0 到运行）
-
-### 前置要求
-
-- Git
-- Python 3.9+（建议 3.10/3.11/3.12）与 pip
-- 可见浏览器环境（Amazon 登录/验证码接管需要）
-
-注意：不要把 URL 放在反引号里（`...`），反引号会触发命令替换导致执行失败。
-
-### macOS / Linux
-
-1) 克隆并进入目录：
+## Quickstart
 
 ```bash
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/amazon-review-insight.git
 cd amazon-review-insight
-```
-
-2) 建议创建虚拟环境（可选但推荐）：
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-3) 安装抓取依赖 + Playwright 浏览器：
-
-```bash
 python3 -m pip install -r requirements.txt
 python3 -m playwright install chromium
+PYTHONPATH=src python3 -m amazon_review_insight run --url "<amazon_product_url>" --limit 100
 ```
 
-4) 安装洞察依赖（用于 quick-insight 生成 HTML）：
-
-```bash
-python3 -m pip install -r requirements-insights.txt
-```
-
-### Windows（PowerShell）
-
-1) 克隆并进入目录：
-
-```powershell
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/amazon-review-insight.git
-cd amazon-review-insight
-```
-
-2) 建议创建虚拟环境（可选但推荐）：
-
-```powershell
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-3) 安装抓取依赖 + Playwright 浏览器：
-
-```powershell
-py -3 -m pip install -r requirements.txt
-py -3 -m playwright install chromium
-```
-
-4) 安装洞察依赖（用于 quick-insight 生成 HTML）：
-
-```powershell
-py -3 -m pip install -r requirements-insights.txt
-```
-
-## Quickstart（抓取 + 快速洞察）
-
-1) 抓取最近 N 条评论：
-
-macOS / Linux：
-
-```bash
-PYTHONPATH=src python3 -m amazon_review_insight run --url "https://www.amazon.ae/product-reviews/<ASIN>" --limit 50
-```
-
-Windows PowerShell：
-
-```powershell
-$env:PYTHONPATH="src"
-py -3 -m amazon_review_insight run --url "https://www.amazon.ae/product-reviews/<ASIN>" --limit 50
-```
-
-2) 如遇登录/验证码，终端会提示：
-
-`ACTION REQUIRED: Amazon requires login or captcha verification.`
-
-在弹出的浏览器窗口完成验证后回到终端按 Enter。
-
-3) 抓取结束后会提示是否生成 quick-insight：
-
-`Will you allow me to do a quick data insight? Y/N`
-
-输入 `Y` 后会生成 `pivot_avg_heatmap_compact_clean.html` 并输出打开命令。
-
-macOS：
-
-```bash
-open /abs/path/to/pivot_avg_heatmap_compact_clean.html
-```
-
-Linux：
-
-```bash
-xdg-open /abs/path/to/pivot_avg_heatmap_compact_clean.html
-```
-
-Windows：
-
-```powershell
-Start-Process "C:\abs\path\to\pivot_avg_heatmap_compact_clean.html"
-```
+运行结束后会提示 `Will you allow me to do a quick data insight? Y/N`。输入 `Y/YES/是` 后会生成 HTML，并输出一行 `open ...html` 命令用于打开。
 
 ## 简易洞察（quick-insight）
 
@@ -134,6 +30,12 @@ python3 -m pip install -r requirements-insights.txt
 
 ```bash
 PYTHONPATH=src python3 -m amazon_review_insight quick-insight --reviews-csv outputs/<run_id>/reviews.csv
+```
+
+读取共享最新抓取（main 写入 latest_run.json），无需复制 reviews.csv 路径：
+
+```bash
+PYTHONPATH=src python3 -m amazon_review_insight quick-insight-latest
 ```
 
 ## 部署到 OpenClaw workspace

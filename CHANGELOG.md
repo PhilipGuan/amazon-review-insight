@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.15
+
+- 抓取一致性：无论输入产品页/评论页 URL，抓取前都会强制回到 reviews 首页并确保 sortBy=recent + filterByStar=all_stars + pageNumber=1；验证码/登录接管后也会恢复该状态再继续
+
+## 0.1.14
+
+- 新增 ags↔main 桥接：run 结束后写入共享信箱 latest_run.json（绝对路径），ags 可通过 quick-insight-latest 直接生成最新抓取的 HTML 洞察（无需手动复制 reviews.csv 路径）
+
 ## 0.1.13
 
 - 抓取修复：variant_size/variant_color 从 attributes_raw 解析更健壮，支持无分隔粘连与多组值（如 3XL/XXL），避免误解析成单字符

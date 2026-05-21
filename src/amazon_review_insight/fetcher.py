@@ -290,22 +290,25 @@ def _ensure_first_page(page, marketplace: str, asin: str) -> None:
         page_number = (q.get("pageNumber") or [""])[0]
         token = (q.get("nextPageToken") or [""])[0]
         filter_by_star = (q.get("filterByStar") or [""])[0]
+        sort_by = (q.get("sortBy") or [""])[0]
     except Exception:
-        page_number, token, filter_by_star = "", "", ""
+        page_number, token, filter_by_star, sort_by = "", "", "", ""
 
     need_reset = False
     if token:
         need_reset = True
     if page_number and page_number != "1":
         need_reset = True
+    if sort_by and sort_by != "recent":
+        need_reset = True
+    if filter_by_star != "all_stars":
+        need_reset = True
 
     if not need_reset:
         return
 
     base = _reviews_url(marketplace, asin)
-    params: Dict[str, str] = {"sortBy": "recent"}
-    if filter_by_star in ("all_stars", ""):
-        params["filterByStar"] = "all_stars"
+    params: Dict[str, str] = {"sortBy": "recent", "filterByStar": "all_stars", "pageNumber": "1"}
     url = urlunparse(urlparse(base)._replace(query=urlencode(params)))
     page.goto(url, wait_until="domcontentloaded")
 
@@ -870,17 +873,19 @@ def fetch_recent_reviews(
 
         _ensure_reviews_page(page, marketplace, asin)
         _maybe_accept_cookies(page)
+        _ensure_first_page(page, marketplace, asin)
+        _maybe_accept_cookies(page)
         _ensure_sort_by_recent(page)
         _ensure_filter_all_stars(page)
-        _ensure_first_page(page, marketplace, asin)
         _stabilize_reviews_dom(page)
         try:
             page.wait_for_selector('[data-hook="review"]', timeout=20000)
         except Exception:
             _ensure_reviews_page(page, marketplace, asin)
+            _ensure_first_page(page, marketplace, asin)
+            _maybe_accept_cookies(page)
             _ensure_sort_by_recent(page)
             _ensure_filter_all_stars(page)
-            _ensure_first_page(page, marketplace, asin)
             _stabilize_reviews_dom(page)
 
         max_pages = max(3, (review_limit // 10) + 5)
@@ -976,6 +981,12 @@ def fetch_recent_reviews(
                 _prompt_takeover("Amazon requires login or captcha verification.")
                 page.goto(target_url, wait_until="domcontentloaded")
                 _maybe_accept_cookies(page)
+                _goto_reviews_from_product_page(page, marketplace, asin)
+                _ensure_reviews_page(page, marketplace, asin)
+                _ensure_first_page(page, marketplace, asin)
+                _maybe_accept_cookies(page)
+                _ensure_sort_by_recent(page)
+                _ensure_filter_all_stars(page)
                 _stabilize_reviews_dom(page)
 
         run_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

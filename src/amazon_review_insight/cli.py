@@ -26,6 +26,34 @@ def _is_yes(s: str) -> bool:
     return t in {"y", "yes", "true", "1", "ok", "okay", "sure", "是", "好", "可以", "行", "对"}
 
 
+def _shared_mailbox_dir() -> str:
+    override = (os.environ.get("AMAZON_REVIEW_INSIGHT_SHARED_DIR") or "").strip()
+    if override:
+        return os.path.abspath(os.path.expanduser(override))
+    return os.path.expanduser("~/.openclaw/shared/amazon-review-insight")
+
+
+def _shared_latest_run_path() -> str:
+    return os.path.join(_shared_mailbox_dir(), "latest_run.json")
+
+
+def _write_shared_latest_run(record: dict) -> str:
+    d = _shared_mailbox_dir()
+    os.makedirs(d, exist_ok=True)
+    target = _shared_latest_run_path()
+    tmp = f"{target}.tmp.{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(record, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, target)
+    return target
+
+
+def _read_shared_latest_run() -> dict:
+    p = _shared_latest_run_path()
+    with open(p, "r", encoding="utf-8") as f:
+        return json.load(f) or {}
+
+
 def run_command(args: argparse.Namespace) -> int:
     from .fetcher import fetch_recent_reviews
 
@@ -48,8 +76,21 @@ def run_command(args: argparse.Namespace) -> int:
     with open(meta_json_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
+    shared_path = _write_shared_latest_run(
+        {
+            "run_id": run_id,
+            "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "product_url": args.url,
+            "review_limit": int(args.limit),
+            "out_dir": os.path.abspath(out_dir),
+            "reviews_csv": os.path.abspath(reviews_csv_path),
+            "fetch_meta_json": os.path.abspath(meta_json_path),
+        }
+    )
+
     print(f"reviews={reviews_csv_path}")
     print(f"meta={meta_json_path}")
+    print(f"shared_latest={shared_path}")
     print(f"next=PYTHONPATH=src python3 -m amazon_review_insight analyze --reviews-csv {reviews_csv_path}")
     print("Will you allow me to do a quick data insight? Y/N", flush=True)
     try:
@@ -113,6 +154,42 @@ def quick_insight_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def quick_insight_latest_command(args: argparse.Namespace) -> int:
+    try:
+        record = _read_shared_latest_run()
+    except Exception:
+        print("quick_insight_latest=missing_shared_state")
+        print("hint=run a scrape in main first (amazon_review_insight run ...)")
+        return 0
+
+    in_path = str(record.get("reviews_csv") or "").strip()
+    out_dir = str(record.get("out_dir") or "").strip()
+    if not in_path or not out_dir or not os.path.exists(in_path):
+        print("quick_insight_latest=invalid_shared_state")
+        print(f"shared_latest={_shared_latest_run_path()}")
+        return 0
+
+    html_path, warnings = build_quick_pivot_html(
+        reviews_csv_path=in_path,
+        out_dir=out_dir,
+        row_key_candidate=args.row_key_candidate,
+        col_key_candidate=args.col_key_candidate,
+        top_n_rows=args.top_n_rows,
+        top_n_cols=args.top_n_cols,
+        filename=args.filename,
+    )
+    print(out_dir)
+    if not html_path:
+        print("quick_insight=skipped reason=missing_dependencies")
+        print("install=python3 -m pip install -r requirements-insights.txt")
+        return 0
+    for w in warnings:
+        print(f"quick_insight_warning={w}")
+    print(f"quick_insight={html_path}")
+    print(f"open=open {os.path.abspath(html_path)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="amazon_review_insight")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -144,6 +221,14 @@ def build_parser() -> argparse.ArgumentParser:
     quick.add_argument("--top-n-cols", type=_positive_int, default=12)
     quick.add_argument("--filename", default="pivot_avg_heatmap_compact_clean.html")
     quick.set_defaults(func=quick_insight_command)
+
+    quick_latest = sub.add_parser("quick-insight-latest")
+    quick_latest.add_argument("--row-key-candidate", default="size")
+    quick_latest.add_argument("--col-key-candidate", default="color")
+    quick_latest.add_argument("--top-n-rows", type=_positive_int, default=30)
+    quick_latest.add_argument("--top-n-cols", type=_positive_int, default=12)
+    quick_latest.add_argument("--filename", default="pivot_avg_heatmap_compact_clean.html")
+    quick_latest.set_defaults(func=quick_insight_latest_command)
 
     return parser
 
