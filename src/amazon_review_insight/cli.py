@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import sys
 from datetime import datetime, timezone
 
 from .analyzer import analyze_reviews_csv, build_quick_pivot_html
@@ -54,6 +55,15 @@ def _read_shared_latest_run() -> dict:
         return json.load(f) or {}
 
 
+def _open_cmd(path: str) -> str:
+    p = os.path.abspath(path)
+    if os.name == "nt":
+        return f"Start-Process {json.dumps(p)}"
+    if sys.platform.startswith("darwin"):
+        return f"open {json.dumps(p)}"
+    return f"xdg-open {json.dumps(p)}"
+
+
 def run_command(args: argparse.Namespace) -> int:
     from .fetcher import fetch_recent_reviews
 
@@ -61,6 +71,8 @@ def run_command(args: argparse.Namespace) -> int:
     out_dir = args.out_dir or os.path.join("outputs", run_id)
     os.makedirs(out_dir, exist_ok=True)
     print(out_dir, flush=True)
+    print(f"RUN_URL={args.url}")
+    print(f"RUN_LIMIT={int(args.limit)}")
 
     reviews, meta = fetch_recent_reviews(
         product_url=args.url,
@@ -91,7 +103,20 @@ def run_command(args: argparse.Namespace) -> int:
     print(f"reviews={reviews_csv_path}")
     print(f"meta={meta_json_path}")
     print(f"shared_latest={shared_path}")
-    print(f"next=PYTHONPATH=src python3 -m amazon_review_insight analyze --reviews-csv {reviews_csv_path}")
+    print("")
+    print(f"OUT_DIR={os.path.abspath(out_dir)}")
+    print(f"REVIEWS={os.path.abspath(reviews_csv_path)}")
+    print(f"META={os.path.abspath(meta_json_path)}")
+    print("----- NEXT -----")
+    print("")
+    print(f"NEXT_OPEN_DIR={_open_cmd(out_dir)}")
+    print("")
+    print(f"NEXT_ANALYZE=PYTHONPATH=src python3 -m amazon_review_insight analyze --reviews-csv {reviews_csv_path}")
+    print("")
+    print(f"NEXT_QUICK_INSIGHT=PYTHONPATH=src python3 -m amazon_review_insight quick-insight --reviews-csv {reviews_csv_path}")
+    print("")
+    print("NEXT_QUICK_INSIGHT_LATEST=PYTHONPATH=src python3 -m amazon_review_insight quick-insight-latest")
+    print("")
     print("Will you allow me to do a quick data insight? Y/N", flush=True)
     try:
         answer = input().strip()
@@ -105,11 +130,15 @@ def run_command(args: argparse.Namespace) -> int:
         if not html_path:
             print("quick_insight=skipped reason=missing_dependencies")
             print("install=python3 -m pip install -r requirements-insights.txt")
+            print("")
+            print("NEXT_INSTALL_INSIGHTS=python3 -m pip install -r requirements-insights.txt")
         else:
             for w in warnings:
                 print(f"quick_insight_warning={w}")
             print(f"quick_insight={html_path}")
-            print(f"open=open {os.path.abspath(html_path)}")
+            print(f"HTML={os.path.abspath(html_path)}")
+            print("")
+            print(f"NEXT_OPEN_HTML={_open_cmd(html_path)}")
     return 0
 
 

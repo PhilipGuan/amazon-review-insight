@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.16
+
+- 新增一键安装脚本：scripts/install.sh（macOS/Linux）与 scripts/install.ps1（Windows），自动创建 .venv 并安装依赖与 chromium
+- 新增 NEXT_* 终端引导：run 结束输出可复制命令块（打开输出目录/打开 HTML/安装 insights/离线分析/洞察）
+- 增强验证码/登录接管提示：编号步骤 + RESUMED 提示，降低新用户卡住概率
+- 输出可读性：NEXT_* 关键行按块分隔并增加空行，降低“信息过密”导致的误复制概率
+
 ## 0.1.15
 
 - 抓取一致性：无论输入产品页/评论页 URL，抓取前都会强制回到 reviews 首页并确保 sortBy=recent + filterByStar=all_stars + pageNumber=1；验证码/登录接管后也会恢复该状态再继续

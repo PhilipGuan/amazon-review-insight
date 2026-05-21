@@ -18,7 +18,35 @@ allowed-tools: Bash(python3:*), Bash(pip:*), Bash(node:*), Bash(npx:*)
 
 ## 使用
 
-安装依赖：
+一键安装（推荐）：
+
+```bash
+cd amazon-review-insight
+./scripts/install.sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+cd amazon-review-insight
+.\scripts\install.ps1
+```
+
+可选：安装简易洞察（quick-insight）依赖（只在离线分析/洞察时需要，抓取 run 不依赖）：
+
+```bash
+cd amazon-review-insight
+./scripts/install-insights.sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+cd amazon-review-insight
+.\scripts\install-insights.ps1
+```
+
+手动安装依赖（不推荐，仅用于排查环境问题）：
 
 ```bash
 cd amazon-review-insight
@@ -43,7 +71,7 @@ PYTHONPATH=src python3 -m amazon_review_insight run --url "<amazon_product_url>"
 注意：
 
 - 不要把 URL 放在反引号里（`...`），否则会触发命令替换导致执行失败。
-- run 结束后会提示 `Will you allow me to do a quick data insight? Y/N`。输入 `Y/YES/是` 会生成 HTML，并打印 `open ...html` 命令用于打开。
+- run 结束后会提示 `Will you allow me to do a quick data insight? Y/N`。输入 `Y/YES/是` 会生成 HTML，并输出 `NEXT_*` 命令块（包含打开输出目录/打开 HTML/下一步分析命令）。
 
 离线分析（基于已落盘的 reviews.csv 生成属性维度统计）：
 

@@ -5,16 +5,55 @@
 - reviews.csv（结构化评论明细）
 - fetch_meta.json（抓取元信息）
 
-## Quickstart
+## 一键安装（推荐）
 
 ```bash
+git clone https://github.com/PhilipGuan/amazon-review-insight.git
 cd amazon-review-insight
-python3 -m pip install -r requirements.txt
-python3 -m playwright install chromium
+./scripts/install.sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+git clone https://github.com/PhilipGuan/amazon-review-insight.git
+cd amazon-review-insight
+.\scripts\install.ps1
+```
+
+可选：安装 quick-insight 依赖（pandas/jinja2/matplotlib/tabulate）：
+
+```bash
+./scripts/install-insights.sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+.\scripts\install-insights.ps1
+```
+
+## 一行快捷安装（可选）
+
+macOS/Linux：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/PhilipGuan/amazon-review-insight/main/scripts/install.sh | bash
+```
+
+Windows（PowerShell）：
+
+```powershell
+irm https://raw.githubusercontent.com/PhilipGuan/amazon-review-insight/main/scripts/install.ps1 | iex
+```
+
+## Quickstart（运行）
+
+```bash
 PYTHONPATH=src python3 -m amazon_review_insight run --url "<amazon_product_url>" --limit 100
 ```
 
-运行结束后会提示 `Will you allow me to do a quick data insight? Y/N`。输入 `Y/YES/是` 后会生成 HTML，并输出一行 `open ...html` 命令用于打开。
+run 结束后会输出 `NEXT_*` 命令块，复制粘贴即可完成下一步（打开输出目录/打开 HTML/离线分析/简易洞察）。遇到登录/验证码时会暂停并提示你完成验证后回到终端按 Enter 继续。
 
 ## 简易洞察（quick-insight）
 

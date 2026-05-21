@@ -316,8 +316,11 @@ def _ensure_first_page(page, marketplace: str, asin: str) -> None:
 def _prompt_takeover(reason: str) -> None:
     print("")
     print("ACTION REQUIRED:", reason)
-    print("Please complete the steps in the opened browser window, then press Enter to continue.")
+    print("1) Switch to the opened browser window and complete login/captcha")
+    print("2) Return to this terminal")
+    print("3) Press Enter to continue")
     input()
+    print("RESUMED: continuing scraping...", flush=True)
 
 
 def _parse_rating(text: str) -> Optional[float]:
